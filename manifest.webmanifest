@@ -1,13 +1,13 @@
 {
-  "name": "Mentaliste – De débutant à expert",
+  "name": "Mentaliste – L’Observatoire de l’Esprit",
   "short_name": "Mentaliste",
-  "description": "Apprenez le mentalisme de A à Z : leçons, quiz et outils d'entraînement.",
+  "description": "Un voyage initiatique pour apprendre le mentalisme de A à Z, sous un ciel d’étoiles.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#07060d",
-  "theme_color": "#07060d",
+  "background_color": "#050816",
+  "theme_color": "#050816",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

@@ -27,7 +27,7 @@ export function confetti(n = 90) {
   document.body.appendChild(cv);
   const ctx = cv.getContext('2d');
   ctx.scale(dpr, dpr);
-  const colors = ['#f4c36b', '#c4b0ff', '#8a63ff', '#4ad295', '#ff8fb1', '#7cc4f0'];
+  const colors = ['#f6e7bd', '#e3c27a', '#fffaf0', '#c9a7e3', '#8fb8e8', '#b8894a'];
   const ps = Array.from({ length: n }, () => ({
     x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.35,
     vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 4,
@@ -38,10 +38,10 @@ export function confetti(n = 90) {
   const tick = () => {
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     ps.forEach((p) => {
-      p.vy += 0.32; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      p.vy += 0.16; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
       ctx.globalAlpha = Math.max(0, 1 - t / 110);
-      ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(0, 0, p.s / 3, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     });
     if (++t < 120) requestAnimationFrame(tick); else cv.remove();

@@ -26,22 +26,22 @@ const hasHeading = (h) => /^\s*<h3/i.test(h);
 function renderEx(ex, body, ui) {
   const t = ex.t || 'mcq';
   if (t === 'mcq') {
-    body.innerHTML = `<div class="ex-kind">Choisissez la bonne réponse</div><h2 class="ex-q">${esc(ex.q)}</h2>
+    body.innerHTML = `<div class="ex-kind">Expérience · choisissez la bonne réponse</div><h2 class="ex-q">${esc(ex.q)}</h2>
       <div class="choices">${shuffle(ex.options.map((o, i) => i)).map((i, k) => `<button class="choice" data-i="${i}"><span class="key">${k + 1}</span>${esc(ex.options[i])}</button>`).join('')}</div>`;
     let sel = null;
     body.querySelectorAll('.choice').forEach((b) => (b.onclick = () => { body.querySelectorAll('.choice').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); sel = Number(b.dataset.i); sound('tap'); ui.ready(true); }));
     return { check: () => ({ ok: sel === ex.answer, answer: ex.options[ex.answer], explain: ex.explain }), lock: () => body.querySelectorAll('.choice').forEach((b) => { b.disabled = true; if (Number(b.dataset.i) === ex.answer) b.classList.add('right'); else if (b.classList.contains('sel')) b.classList.add('wrong'); }) };
   }
   if (t === 'tf') {
-    body.innerHTML = `<div class="ex-kind">Vrai ou faux ?</div><h2 class="ex-q">${esc(ex.s)}</h2>
-      <div class="tf"><button class="choice big" data-v="1">👍 Vrai</button><button class="choice big" data-v="0">👎 Faux</button></div>`;
+    body.innerHTML = `<div class="ex-kind">Expérience · vrai ou faux ?</div><h2 class="ex-q">${esc(ex.s)}</h2>
+      <div class="tf"><button class="choice big" data-v="1">Vrai</button><button class="choice big" data-v="0">Faux</button></div>`;
     let sel = null;
     body.querySelectorAll('.choice').forEach((b) => (b.onclick = () => { body.querySelectorAll('.choice').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); sel = b.dataset.v === '1'; sound('tap'); ui.ready(true); }));
     return { check: () => ({ ok: sel === ex.a, answer: ex.a ? 'Vrai' : 'Faux', explain: ex.e }), lock: () => body.querySelectorAll('.choice').forEach((b) => { b.disabled = true; if ((b.dataset.v === '1') === ex.a) b.classList.add('right'); else if (b.classList.contains('sel')) b.classList.add('wrong'); }) };
   }
   if (t === 'fill') {
     const [a, b] = ex.s.split('___');
-    body.innerHTML = `<div class="ex-kind">Complétez la phrase</div><h2 class="ex-q fill">${esc(a)}<span class="blank">&nbsp;</span>${esc(b || '')}</h2>
+    body.innerHTML = `<div class="ex-kind">Expérience · complétez la phrase</div><h2 class="ex-q fill">${esc(a)}<span class="blank">&nbsp;</span>${esc(b || '')}</h2>
       <div class="bank">${shuffle(ex.o.map((o, i) => i)).map((i) => `<button class="chip" data-i="${i}">${esc(ex.o[i])}</button>`).join('')}</div>`;
     let sel = null;
     const blank = body.querySelector('.blank');
@@ -49,7 +49,7 @@ function renderEx(ex, body, ui) {
     return { check: () => ({ ok: sel === ex.a, answer: ex.s.replace('___', ex.o[ex.a]), explain: ex.e }), lock: () => { body.querySelectorAll('.chip').forEach((c) => (c.disabled = true)); blank.classList.add(sel === ex.a ? 'right' : 'wrong'); } };
   }
   if (t === 'order') {
-    body.innerHTML = `<div class="ex-kind">Remettez dans l'ordre</div><h2 class="ex-q">${esc(ex.q)}</h2>
+    body.innerHTML = `<div class="ex-kind">Expérience · remettez dans l'ordre</div><h2 class="ex-q">${esc(ex.q)}</h2>
       <div class="answer-line" aria-label="Votre réponse"></div>
       <div class="bank">${shuffle(ex.items.map((o, i) => i)).map((i) => `<button class="chip" data-i="${i}">${esc(ex.items[i])}</button>`).join('')}</div>`;
     const line = body.querySelector('.answer-line');
@@ -66,7 +66,7 @@ function renderEx(ex, body, ui) {
   }
   if (t === 'pairs') {
     const L = shuffle(ex.p.map((_, i) => i)), R = shuffle(ex.p.map((_, i) => i));
-    body.innerHTML = `<div class="ex-kind">Associez les paires</div><h2 class="ex-q">Touchez un élément à gauche puis son correspondant à droite</h2>
+    body.innerHTML = `<div class="ex-kind">Expérience · associez les paires</div><h2 class="ex-q">Touchez un élément à gauche puis son correspondant à droite</h2>
       <div class="pairs"><div>${L.map((i) => `<button class="chip pair" data-s="l" data-i="${i}">${esc(ex.p[i][0])}</button>`).join('')}</div>
       <div>${R.map((i) => `<button class="chip pair" data-s="r" data-i="${i}">${esc(ex.p[i][1])}</button>`).join('')}</div></div>`;
     let selL = null, selR = null, matched = 0, errors = 0;
@@ -94,10 +94,10 @@ function renderEx(ex, body, ui) {
     return { check: () => ({ ok: errors === 0, answer: errors ? `${errors} erreur${errors > 1 ? 's' : ''} d'association` : '', explain: ex.e }), lock: () => {} };
   }
   if (t === 'myth') {
-    body.innerHTML = `<div class="ex-kind">Mythe ou réalité ?</div>
-      <div class="myth-card" tabindex="0"><span class="myth-hint l">🔴 Mythe</span><span class="myth-hint r">🟢 Réalité</span><p>${esc(ex.s)}</p></div>
+    body.innerHTML = `<div class="ex-kind">Expérience · mythe ou réalité ?</div>
+      <div class="myth-card" tabindex="0"><span class="myth-hint l">Mythe</span><span class="myth-hint r">Réalité</span><p>${esc(ex.s)}</p></div>
       <p class="muted small center">Glissez la carte, ou touchez un bouton</p>
-      <div class="tf"><button class="choice big" data-v="0">🔴 Mythe</button><button class="choice big" data-v="1">🟢 Réalité</button></div>`;
+      <div class="tf"><button class="choice big" data-v="0">Mythe</button><button class="choice big" data-v="1">Réalité</button></div>`;
     let sel = null;
     const card = body.querySelector('.myth-card');
     const pick = (v, swiped) => {
@@ -118,6 +118,17 @@ function renderEx(ex, body, ui) {
   return { check: () => ({ ok: true }), lock: () => {} };
 }
 
+// Scène narrative du Veilleur (ouverture de constellation, épreuve…)
+export function sceneHtml({ eyebrow = '', title = '', text = '', quote = null }) {
+  return `<div class="scene">
+    ${eyebrow ? `<div class="ex-kind">${esc(eyebrow)}</div>` : ''}
+    ${title ? `<h2 class="scene-title">${esc(title)}</h2>` : ''}
+    ${quote ? quoteHtml(quote) : ''}
+    <div class="master-line"><span class="sigil lg" aria-hidden="true"></span><p>${esc(text)}</p></div>
+  </div>`;
+}
+export const quoteHtml = (q) => `<figure class="quote"><blockquote>${esc(q.text)}</blockquote><figcaption>${esc(q.author)}${q.work ? `, <cite>${esc(q.work)}</cite>` : ''}</figcaption></figure>`;
+
 // ---------- Session ----------
 export function playSession(view, { title, items, onQuit, onFinish }) {
   const queue = [...items];
@@ -128,7 +139,7 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
   document.body.classList.add('playing');
 
   view.innerHTML = `<div class="player">
-    <div class="p-top"><button class="p-x" aria-label="Quitter">✕</button><div class="p-bar"><span></span></div><div class="p-hearts" title="Cœurs">❤️ <b></b></div></div>
+    <div class="p-top"><button class="p-x" aria-label="Quitter">✕</button><div class="p-bar"><span></span></div><div class="p-hearts" title="Flammes"><i class="flame" aria-hidden="true"></i> <b></b></div></div>
     <div class="p-combo" hidden></div>
     <div class="p-body"></div>
     <div class="p-foot"><div class="p-fb"></div><button class="btn primary block p-cta" disabled>Vérifier</button></div>
@@ -140,7 +151,7 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
   setHearts();
 
   $('.p-x').onclick = () => {
-    if (!$('.p-x').dataset.confirm && idx > 0) { $('.p-x').dataset.confirm = '1'; fb.className = 'p-fb warn'; fb.innerHTML = '<strong>Quitter la leçon ?</strong> Votre progression dans cette session sera perdue. Touchez ✕ à nouveau pour confirmer.'; return; }
+    if (!$('.p-x').dataset.confirm && idx > 0) { $('.p-x').dataset.confirm = '1'; fb.className = 'p-fb warn'; fb.innerHTML = '<strong>Quitter la scène ?</strong> Votre progression dans cette séance sera perdue. Touchez ✕ à nouveau pour confirmer.'; return; }
     document.body.classList.remove('playing');
     onQuit();
   };
@@ -154,12 +165,12 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
   const outOfHearts = () => {
     document.body.classList.remove('playing');
     const ms = nextHeartIn();
-    view.innerHTML = `<section class="card result center"><div class="big">💔</div><h2>Plus de cœurs</h2>
+    view.innerHTML = `<section class="card result center"><div class="big glyph">☾</div><h2>Vos flammes se sont éteintes</h2>
       <p class="mascot-say">${MASCOT} ${say('hearts')}</p>
-      <p class="muted small">Prochain cœur dans ${Math.ceil(ms / 60000)} min. Chaque entraînement terminé rend un cœur.</p>
-      <a class="btn primary block" href="#revision">🔁 S'entraîner pour regagner un cœur</a>
-      <a class="btn ghost block" href="#reglages">Activer le mode zen (cœurs illimités)</a>
-      <a class="btn ghost block" href="#parcours">Retour au chemin</a></section>`;
+      <p class="muted small">Une flamme se rallume dans ${Math.ceil(ms / 60000)} min. Chaque entraînement terminé en rallume une.</p>
+      <a class="btn primary block" href="#revision">Raviver une flamme par l’entraînement</a>
+      <a class="btn ghost block" href="#reglages">Activer le mode contemplatif (flammes illimitées)</a>
+      <a class="btn ghost block" href="#parcours">Retour à la carte du ciel</a></section>`;
   };
 
   const show = () => {
@@ -169,9 +180,15 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
     fb.className = 'p-fb'; fb.innerHTML = '';
     foot.classList.remove('ok', 'ko');
     body.classList.remove('in'); void body.offsetWidth; body.classList.add('in');
+    if (it.kind === 'scene') {
+      body.innerHTML = sceneHtml(it);
+      cta.disabled = false; cta.hidden = false; cta.textContent = it.cta || 'Entrer dans la scène';
+      cta.onclick = () => { idx++; show(); };
+      return;
+    }
     if (it.kind === 'learn' || it.kind === 'recap' || it.kind === 'script') {
-      body.innerHTML = `<div class="ex-kind">${{ recap: '📌 À retenir', script: '🎬 Répétez à voix haute', learn: '📖 Découvrir' }[it.kind]}</div>${it.kind === 'learn' && !hasHeading(it.html) && it.title ? `<h3>${esc(it.title)}</h3>` : ''}<div class="learn">${it.html}</div>`;
-      cta.disabled = false; cta.hidden = false; cta.textContent = it.kind === 'script' ? 'Je l’ai répété ✓' : 'Continuer';
+      body.innerHTML = `<div class="ex-kind">${{ recap: '✦ À graver dans la mémoire', script: '☾ Répétez à voix haute', learn: '✧ Découverte' }[it.kind]}</div>${it.kind === 'learn' && !hasHeading(it.html) && it.title ? `<h3>${esc(it.title)}</h3>` : ''}<div class="learn">${it.html}</div>`;
+      cta.disabled = false; cta.hidden = false; cta.textContent = it.kind === 'script' ? 'Je l’ai répété' : 'Continuer';
       cta.onclick = () => { idx++; show(); };
       return;
     }
@@ -190,7 +207,7 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
       if (r.ok) {
         combo++; maxCombo = Math.max(maxCombo, combo);
         sound('ok'); haptic('ok');
-        if (combo >= 3) { const c = $('.p-combo'); c.hidden = false; c.textContent = `🔥 ${combo} d'affilée !`; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+        if (combo >= 3) { const c = $('.p-combo'); c.hidden = false; c.textContent = `✦ ${combo} d’affilée`; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
       } else {
         combo = 0; $('.p-combo').hidden = true;
         sound('ko'); haptic('ko');
@@ -201,7 +218,7 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
         if (left === 0 && !zen()) {
           foot.classList.add('ko');
           fb.className = 'p-fb ko';
-          fb.innerHTML = `<strong>Pas tout à fait…</strong>${r.answer ? `<div>Bonne réponse : ${esc(r.answer)}</div>` : ''}`;
+          fb.innerHTML = `<strong>Pas encore…</strong>${r.answer ? `<div>Bonne réponse : ${esc(r.answer)}</div>` : ''}`;
           cta.hidden = false; cta.disabled = false; cta.textContent = 'Continuer';
           cta.onclick = outOfHearts;
           return;
@@ -210,8 +227,8 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
       foot.classList.add(r.ok ? 'ok' : 'ko');
       fb.className = `p-fb ${r.ok ? 'ok' : 'ko'}`;
       fb.innerHTML = r.ok
-        ? `<strong>${['Excellent !', 'Bravo !', 'Parfait !', 'Exact !'][Math.floor(Math.random() * 4)]}</strong>${r.explain ? `<div>${esc(r.explain)}</div>` : ''}`
-        : `<strong>Pas tout à fait…</strong>${r.answer ? `<div>Bonne réponse : <b>${esc(r.answer)}</b></div>` : ''}${r.explain ? `<div>${esc(r.explain)}</div>` : ''}<div class="small muted">Cette question reviendra à la fin.</div>`;
+        ? `<strong>${['Lumineux.', 'Exact.', 'Bien vu.', 'Parfait.'][Math.floor(Math.random() * 4)]}</strong>${r.explain ? `<div>${esc(r.explain)}</div>` : ''}`
+        : `<strong>Pas encore…</strong>${r.answer ? `<div>Bonne réponse : <b>${esc(r.answer)}</b></div>` : ''}${r.explain ? `<div>${esc(r.explain)}</div>` : ''}<div class="small muted">Cette étoile reviendra à la fin.</div>`;
       cta.hidden = false; cta.disabled = false; cta.textContent = 'Continuer';
       cta.onclick = () => { idx++; show(); };
     }

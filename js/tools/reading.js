@@ -166,9 +166,9 @@ export const pollTool = {
 };
 
 // ---------- Journal ----------
-const TYPES = { pratique: '🏋️ Pratique', spectacle: '🎭 Représentation', idee: '💡 Idée d’effet', lecture: '📖 Lecture' };
+const TYPES = { pratique: 'Pratique', spectacle: 'Représentation', idee: 'Idée d’effet', lecture: 'Lecture', experience: 'Expérience', rituel: 'Rituel d’observation' };
 export const journalTool = {
-  id: 'journal', name: 'Journal du mentaliste', icon: '📓', level: 1,
+  id: 'journal', name: 'Journal de bord', icon: '📓', level: 1,
   desc: 'Notez vos séances, représentations et idées',
   mount(el, ctx) {
     const render = (prefill = '') => {
@@ -177,9 +177,9 @@ export const journalTool = {
         <input class="input" id="t" placeholder="Titre" value="${esc(prefill)}" required>
         <select class="input" id="ty">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
         <textarea class="input" id="x" rows="5" placeholder="Ce que j'ai fait, ce qui a marché, ce que je dois améliorer…" required></textarea>
-        <button class="btn primary block">Enregistrer (+5 XP)</button></form></section>
-        ${entries.map((e) => `<div class="card journal-entry"><div class="row between"><strong>${esc(e.title)}</strong><button class="icon-btn" data-del="${e.id}" aria-label="Supprimer">🗑️</button></div>
-          <div class="muted small">${e.date} · ${TYPES[e.type] || ''}</div><p>${esc(e.text).replace(/\n/g, '<br>')}</p></div>`).join('') || '<p class="muted center">Votre journal est vide. Les grands mentalistes notent tout !</p>'}`;
+        <button class="btn primary block">Consigner (+5 ✦)</button></form></section>
+        ${entries.map((e) => `<div class="card journal-entry ${e.type === 'rituel' ? 'ritual-entry' : ''}"><div class="row between"><strong>${esc(e.title)}</strong><button class="icon-btn" data-del="${e.id}" aria-label="Supprimer">🗑️</button></div>
+          <div class="muted small">${e.date} · ${TYPES[e.type] || ''}</div><p>${esc(e.text).replace(/\n/g, '<br>')}</p></div>`).join('') || '<p class="muted center">Votre journal de bord est vide. Les grands observateurs notent tout.</p>'}`;
       el.querySelector('#f').onsubmit = (e) => {
         e.preventDefault();
         store.addJournal({ title: el.querySelector('#t').value.trim(), type: el.querySelector('#ty').value, text: el.querySelector('#x').value.trim() });
