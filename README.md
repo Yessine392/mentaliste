@@ -12,6 +12,14 @@ Application web (PWA, installable et utilisable hors ligne) pour apprendre le **
 - **Entraînement intelligent** : répétition espacée (boîtes de Leitner) sur vos points faibles. Les erreurs d'une leçon reviennent à la fin de la session.
 - **Sources** : chaque leçon cite ses références (54 études scientifiques et ouvrages de référence, page « Sources et méthode »). Les affirmations clés portent un **badge de preuve** : Prouvé, Discuté, Savoir de praticien ou Mythe.
 
+## Nouveautés : maîtrise technique et neurosciences
+
+- **Unité « Le cerveau du spectateur »** (6 leçons) : attention et cécité d'inattention, trous de la vision et cécité au changement, cerveau prédictif, mémoire reconstructive, illusion du libre choix, effet idéomoteur. Deux **expériences interactives** à vivre avant la leçon (croix rouge invisible, image qui change sous vos yeux). 20 nouvelles références (Kuhn, Rensink, Simons, Olson, Pailhès, Ekroll, Wegner…).
+- **Atelier d'exécution** (nouvel onglet) : 6 routines complètes geste par geste (coupe croisée, équivoque, coup d'avance à 4 billets, déchirage central, lecture musculaire, cuillère qui plie). Pour chaque geste : action, texte, **où est l'attention du public**, **point critique**, lien avec la neuroscience. Erreurs fréquentes, sorties, exercice d'entraînement.
+- **4 étoiles de maîtrise** par routine : étudiée, mémorisée (quiz généré à partir des étapes), répétée (répétition guidée avec chrono, mode « sans filet » et miroir caméra), jouée en vrai (journal de représentations).
+- **Mécaniques de jeu** : 3 quêtes du jour et un coffre, Défi éclair de 60 secondes, combos qui rapportent de l'XP, profil de compétences en radar, simulateur d'équivoque, nouveaux succès.
+- **Parcours recentré** : la scène, la voix et la rhétorique deviennent des bonus facultatifs ; le programme de 52 semaines intègre les routines de l'Atelier.
+
 ## Contenu
 
 **Programme de formation de 52 semaines** : 5 phases, une pratique quotidienne guidée (20 à 35 min), un défi concret chaque semaine et 6 jalons de représentation, jusqu'à un spectacle de 30 minutes en semaine 52.

@@ -67,7 +67,7 @@ export function sound(kind) {
   if (store.get().settings.sound === false) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const notes = { ok: [[660, 0], [880, 0.09]], ko: [[220, 0], [180, 0.12]], done: [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.3]], tap: [[440, 0]] }[kind] || [];
+    const notes = { combo: [[660, 0], [880, 0.07], [1175, 0.14]], chest: [[392, 0], [523, 0.12], [659, 0.24], [784, 0.36], [1047, 0.5], [1319, 0.62]], ok: [[660, 0], [880, 0.09]], ko: [[220, 0], [180, 0.12]], done: [[523, 0], [659, 0.1], [784, 0.2], [1047, 0.3]], tap: [[440, 0]] }[kind] || [];
     notes.forEach(([f, t]) => {
       const o = ac.createOscillator(), g = ac.createGain();
       o.type = kind === 'ko' ? 'triangle' : 'sine';
@@ -95,11 +95,20 @@ const LINES = {
 export const say = (k) => LINES[k][Math.floor(Math.random() * LINES[k].length)];
 
 // ---------- Succès ----------
+export const meta = { total: 51, neuro: [] };
+const rsum = (s, f) => Object.values(s.data.routines || {}).reduce((a, r) => a + f(r), 0);
 export const BADGES = [
   { id: 'first', icon: '🎩', name: 'Premier pas', desc: 'Terminer une première leçon', test: (s) => Object.keys(s.completed).length >= 1 },
   { id: 'ten', icon: '📚', name: 'Apprenti studieux', desc: 'Terminer 10 leçons', test: (s) => Object.keys(s.completed).length >= 10 },
-  { id: 'half', icon: '🧭', name: 'À mi-chemin', desc: 'Terminer 23 leçons', test: (s) => Object.keys(s.completed).length >= 23 },
-  { id: 'all', icon: '👑', name: 'Maître du parcours', desc: 'Terminer les 45 leçons', test: (s) => Object.keys(s.completed).length >= 45 },
+  { id: 'half', icon: '🧭', name: 'À mi-chemin', desc: 'Terminer la moitié du parcours', test: (s) => Object.keys(s.completed).length >= Math.ceil(meta.total / 2) },
+  { id: 'all', icon: '👑', name: 'Maître du parcours', desc: 'Terminer toutes les leçons du parcours', test: (s) => Object.keys(s.completed).length >= meta.total },
+  { id: 'neuro', icon: '🧠', name: 'Neuro-mentaliste', desc: 'Terminer l’unité « Le cerveau du spectateur »', test: (s) => meta.neuro.length > 0 && meta.neuro.every((id) => s.completed[id]) },
+  { id: 'rehearse10', icon: '🖐️', name: 'Mains d’or', desc: '10 répétitions guidées à l’Atelier', test: (s) => rsum(s, (r) => r.reh || 0) >= 10 },
+  { id: 'live1', icon: '🎭', name: 'Baptême du feu', desc: 'Jouer une routine devant de vrais spectateurs', test: (s) => rsum(s, (r) => (r.live || []).length) >= 1 },
+  { id: 'live10', icon: '🎪', name: 'Vrai public', desc: '10 représentations notées à l’Atelier', test: (s) => rsum(s, (r) => (r.live || []).length) >= 10 },
+  { id: 'chest5', icon: '🎁', name: 'Chasseur de coffres', desc: 'Ouvrir 5 coffres du jour', test: (s) => (s.data.chests || 0) >= 5 },
+  { id: 'blitz30', icon: '⚡', name: 'Éclair', desc: '30 points au Défi éclair', test: (s) => (s.toolStats.blitz?.best || 0) >= 30 },
+  { id: 'equi', icon: '🔀', name: 'Sans hésiter', desc: '100 % au simulateur d’équivoque', test: (s) => (s.toolStats.equivoque?.best || 0) >= 100 },
   { id: 'perfect', icon: '💎', name: 'Sans faute', desc: 'Finir une leçon sans erreur', test: (s) => Object.values(s.completed).some((c) => c.score === 100) },
   { id: 'streak3', icon: '🔥', name: 'Ça chauffe', desc: 'Série de 3 jours', test: (s) => s.streak.count >= 3 },
   { id: 'streak7', icon: '🌋', name: 'Semaine de feu', desc: 'Série de 7 jours', test: (s) => s.streak.count >= 7 },

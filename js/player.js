@@ -1,7 +1,9 @@
 // Lecteur de session façon micro-leçon : cartes courtes, exercices variés, cœurs, combos
 import { esc, shuffle } from './util.js';
 import { hearts, loseHeart, zen, srsRecord, sound, say, MASCOT, nextHeartIn } from './game.js';
-import { haptic } from './fx.js';
+import { haptic, floatXp } from './fx.js';
+import { mountDemo } from './demos.js';
+import { questEvent } from './quests.js';
 
 // Découpe le contenu HTML d'une leçon en petites cartes faciles à lire
 export function chunkContent(html, max = 520) {
@@ -123,7 +125,7 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
   const queue = [...items];
   const exTotal = items.filter((i) => i.kind === 'ex').length;
   const firstTry = new Map();
-  let idx = 0, combo = 0, maxCombo = 0;
+  let idx = 0, combo = 0, maxCombo = 0, bonus = 0;
   const retries = new Map();
   document.body.classList.add('playing');
 
@@ -148,7 +150,7 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
   const finish = () => {
     document.body.classList.remove('playing');
     const ok = [...firstTry.values()].filter(Boolean).length;
-    onFinish({ accuracy: exTotal ? Math.round((ok / exTotal) * 100) : 100, maxCombo, exTotal });
+    onFinish({ accuracy: exTotal ? Math.round((ok / exTotal) * 100) : 100, maxCombo, exTotal, bonus: Math.min(bonus, 15) });
   };
 
   const outOfHearts = () => {
@@ -169,8 +171,13 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
     fb.className = 'p-fb'; fb.innerHTML = '';
     foot.classList.remove('ok', 'ko');
     body.classList.remove('in'); void body.offsetWidth; body.classList.add('in');
-    if (it.kind === 'learn' || it.kind === 'recap' || it.kind === 'script') {
-      body.innerHTML = `<div class="ex-kind">${{ recap: '📌 À retenir', script: '🎬 Répétez à voix haute', learn: '📖 Découvrir' }[it.kind]}</div>${it.kind === 'learn' && !hasHeading(it.html) && it.title ? `<h3>${esc(it.title)}</h3>` : ''}<div class="learn">${it.html}</div>`;
+    if (it.kind === 'demo') {
+      cta.hidden = true; cta.disabled = true;
+      mountDemo(it.name, body, () => { cta.hidden = false; cta.disabled = false; cta.textContent = 'Continuer'; cta.onclick = () => { idx++; show(); }; });
+      return;
+    }
+    if (it.kind === 'learn' || it.kind === 'recap' || it.kind === 'script' || it.kind === 'step') {
+      body.innerHTML = `<div class="ex-kind">${it.label || { recap: '📌 À retenir', script: '🎬 Répétez à voix haute', learn: '📖 Découvrir', step: '🖐️ Geste' }[it.kind]}</div>${it.kind === 'learn' && !hasHeading(it.html) && it.title ? `<h3>${esc(it.title)}</h3>` : ''}<div class="learn">${it.html}</div>`;
       cta.disabled = false; cta.hidden = false; cta.textContent = it.kind === 'script' ? 'Je l’ai répété ✓' : 'Continuer';
       cta.onclick = () => { idx++; show(); };
       return;
@@ -189,8 +196,10 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
       if (!firstTry.has(it.id)) { firstTry.set(it.id, r.ok); srsRecord(it.id, r.ok); }
       if (r.ok) {
         combo++; maxCombo = Math.max(maxCombo, combo);
-        sound('ok'); haptic('ok');
-        if (combo >= 3) { const c = $('.p-combo'); c.hidden = false; c.textContent = `🔥 ${combo} d'affilée !`; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+        sound(combo >= 5 ? 'combo' : 'ok'); haptic('ok');
+        questEvent('correct', 1, combo);
+        if (firstTry.get(it.id) === true && combo >= 3) { bonus += combo >= 5 ? 2 : 1; floatXp(cta, `+${combo >= 5 ? 2 : 1} XP combo`); }
+        if (combo >= 3) { const c = $('.p-combo'); c.hidden = false; c.textContent = `🔥 ${combo} d'affilée !${combo >= 5 ? ' · XP ×2' : ''}`; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
       } else {
         combo = 0; $('.p-combo').hidden = true;
         sound('ko'); haptic('ko');
@@ -232,11 +241,12 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
 // Construit la file d'une leçon : cartes courtes intercalées avec des exercices
 export function buildLessonItems(lesson, extra = []) {
   const chunks = chunkContent(lesson.content);
+  const pre = lesson.demo ? [{ kind: 'demo', name: lesson.demo }] : [];
   const exs = shuffle([
     ...lesson.quiz.map((q, i) => ({ kind: 'ex', id: `${lesson.id}:q${i}`, ex: { t: 'mcq', ...q } })),
     ...extra.map((x, i) => ({ kind: 'ex', id: `${lesson.id}:x${i}`, ex: x })),
   ]);
-  const items = [];
+  const items = [...pre];
   chunks.forEach((c, i) => {
     items.push({ kind: 'learn', html: c, title: i === 0 ? lesson.title : '' });
     if (exs.length && i < chunks.length - 1 && i % 1 === 0) items.push(exs.shift());
