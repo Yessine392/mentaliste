@@ -72,3 +72,31 @@ export function initReadProgress() {
   addEventListener('scroll', upd, { passive: true });
   addEventListener('hashchange', () => setTimeout(upd, 50));
 }
+
+// « +XP » qui s'envole depuis un élément
+export function floatXp(anchor, text) {
+  if (!anchor || reduced()) return;
+  const r = anchor.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'float-xp';
+  el.textContent = text;
+  el.style.left = `${r.left + r.width / 2}px`;
+  el.style.top = `${r.top}px`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1100);
+}
+
+// Radar des compétences (SVG). axes = [{ label, icon, v (0-100), c }]
+export function radar(axes, size = 260) {
+  const cx = size / 2, cy = size / 2, R = size / 2 - 38, n = axes.length;
+  const pt = (i, v) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; };
+  const poly = (v) => axes.map((ax, i) => pt(i, typeof v === 'number' ? v : Math.max(0.04, ax.v / 100)).map((x) => x.toFixed(1)).join(',')).join(' ');
+  return `<svg class="radar" viewBox="0 0 ${size} ${size}" role="img" aria-label="Profil de compétences">
+    <defs><radialGradient id="radarFill"><stop offset="0" stop-color="#f472b6" stop-opacity=".55"/><stop offset="1" stop-color="#8b5cf6" stop-opacity=".35"/></radialGradient></defs>
+    ${[0.25, 0.5, 0.75, 1].map((k) => `<polygon points="${poly(k)}" class="radar-grid"/>`).join('')}
+    ${axes.map((_, i) => { const [x, y] = pt(i, 1); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="radar-grid"/>`; }).join('')}
+    <polygon points="${poly()}" class="radar-shape"/>
+    ${axes.map((ax, i) => { const [x, y] = pt(i, Math.max(0.04, ax.v / 100)); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${ax.c}" class="radar-dot"/>`; }).join('')}
+    ${axes.map((ax, i) => { const [x, y] = pt(i, 1.22); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="radar-label">${ax.icon} ${ax.label}</text><text x="${x.toFixed(1)}" y="${(y + 14).toFixed(1)}" text-anchor="middle" class="radar-val">${ax.v} %</text>`; }).join('')}
+  </svg>`;
+}
