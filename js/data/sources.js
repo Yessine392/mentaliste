@@ -1,6 +1,12 @@
 // Références : études scientifiques (revues à comité de lecture) et ouvrages de référence du métier
 export const sources = {
   // --- Pédagogie de l'application ---
+  simons1998: { kind: 'Étude', ref: 'Simons, D. J., & Levin, D. T. (1998). Failure to detect changes to people during a real-world interaction. Psychonomic Bulletin & Review, 5(4), 644–649.' },
+  kuhn2005: { kind: 'Étude', ref: 'Kuhn, G., & Tatler, B. W. (2005). Magic and fixation: Now you don’t see it, now you do. Perception, 34(9), 1155–1161.' },
+  kuhn2006: { kind: 'Étude', ref: 'Kuhn, G., & Land, M. F. (2006). There’s more to magic than meets the eye. Current Biology, 16(22), R950–R951.' },
+  kuhn2008: { kind: 'Étude', ref: 'Kuhn, G., Amlani, A. A., & Rensink, R. A. (2008). Towards a science of magic. Trends in Cognitive Sciences, 12(9), 349–354.' },
+  macknik2008: { kind: 'Étude', ref: 'Macknik, S. L., King, M., Randi, J., Robbins, A., Teller, Thompson, J., & Martinez-Conde, S. (2008). Attention and awareness in stage magic: Turning tricks into research. Nature Reviews Neuroscience, 9(11), 871–879.' },
+  clark2013: { kind: 'Étude', ref: 'Clark, A. (2013). Whatever next? Predictive brains, situated agents, and the future of cognitive science. Behavioral and Brain Sciences, 36(3), 181–204.' },
   roediger2006: { kind: 'Étude', ref: 'Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249–255.' },
   cepeda2006: { kind: 'Étude', ref: 'Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3), 354–380.' },
   // --- Histoire et métier ---
@@ -69,6 +75,10 @@ export const sources = {
 };
 
 export const lessonSources = {
+  m21l1: ['simons1999', 'kuhn2005', 'simons1998', 'macknik2008', 'kuhn2014'],
+  m21l2: ['clark2013', 'kuhn2006', 'macknik2010'],
+  m21l3: ['loftus1974', 'kuhn2019'],
+  m21l4: ['johansson2005', 'olson2015', 'kubovy1976', 'kuhn2008'],
   m0l1: ['kubovy1976', 'olson2015', 'corinda1968', 'kubovy1977', 'lesaffre2018'],
   m0l2: ['annemann1944', 'kuhn2019'],
   m0l3: ['corinda1968', 'kuhn2019'],

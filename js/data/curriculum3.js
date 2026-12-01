@@ -2,8 +2,8 @@
 export const part3 = [
   {
     id: 'm15',
-    level: 2,
-    title: 'Voix, présence et charisme',
+    level: 5,
+    title: 'Bonus : voix et présence',
     icon: '🎙️',
     summary: 'La moitié du miracle est dans la manière : voix, silences, regard et occupation de l’espace.',
     lessons: [

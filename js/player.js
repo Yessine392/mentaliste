@@ -2,6 +2,7 @@
 import { esc, shuffle } from './util.js';
 import { hearts, loseHeart, zen, srsRecord, sound, say, MASCOT, nextHeartIn } from './game.js';
 import { haptic } from './fx.js';
+import { questTick } from './quests.js';
 
 // Découpe le contenu HTML d'une leçon en petites cartes faciles à lire
 export function chunkContent(html, max = 520) {
@@ -189,6 +190,7 @@ export function playSession(view, { title, items, onQuit, onFinish }) {
       if (!firstTry.has(it.id)) { firstTry.set(it.id, r.ok); srsRecord(it.id, r.ok); }
       if (r.ok) {
         combo++; maxCombo = Math.max(maxCombo, combo);
+        questTick('correct'); questTick('combo', combo);
         sound('ok'); haptic('ok');
         if (combo >= 3) { const c = $('.p-combo'); c.hidden = false; c.textContent = `🔥 ${combo} d'affilée !`; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
       } else {

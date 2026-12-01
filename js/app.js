@@ -2,6 +2,10 @@ import { part0 } from './data/curriculum0.js';
 import { part1 } from './data/curriculum1.js';
 import { part2 } from './data/curriculum2.js';
 import { part3 } from './data/curriculum3.js';
+import { part4 } from './data/curriculum4.js';
+import { methodByLesson } from './data/methods.js';
+import { questsToday, chestStatus, openChest, questTick } from './quests.js';
+import { masteryCount, methodStars } from './tools/atelier.js';
 import { phases, weeks } from './data/program.js';
 import { ring, haptic, confetti, initSpotlight, initReadProgress } from './fx.js';
 import { glossary } from './data/glossary.js';
@@ -15,8 +19,8 @@ import { hearts, MAX_HEARTS, gainHeart, dailyGoal, todayXp, srsDue, srsStats, so
 import { playSession, buildLessonItems } from './player.js';
 
 // Ordre du chemin d'apprentissage (identique à celui du programme de 52 semaines)
-const ORDER = ['m0', 'm2', 'm3', 'm15', 'm1', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm16', 'm17', 'm10', 'm11', 'm18', 'm19', 'm12', 'm13', 'm14', 'm20'];
-export const modules = [...part0, ...part1, ...part2, ...part3].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+const ORDER = ['m0', 'm2', 'm21', 'm3', 'm1', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm16', 'm17', 'm10', 'm11', 'm18', 'm19', 'm12', 'm13', 'm14', 'm20', 'm15'];
+export const modules = [...part0, ...part1, ...part2, ...part3, ...part4].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 export const levels = [
   { n: 1, name: 'Débutant', sub: 'Fondations', color: '#34d399' },
   { n: 2, name: 'Apprenti', sub: 'Psychologie, observation, présence', color: '#22d3ee' },
@@ -114,6 +118,11 @@ function viewHome() {
     </div>
     ${nl ? `<a class="btn primary block big-cta" href="#jouer-${nl.id}">${doneCount ? '▶ Continuer' : '▶ Commencer'} · ${esc(nl.title)}</a>` : '<a class="btn primary block big-cta" href="#revision">🔁 Entraînement intelligent</a>'}
   </section>
+  ${questsCard()}
+  <a class="card eclair-card" href="#eclair"><div class="eclair-glow"></div><span class="eclair-bolt">⚡</span>
+    <div><strong>Défi éclair</strong><span class="small">60 secondes, un maximum de bonnes réponses${store.getData('eclairBest', 0) ? ` · record ${store.getData('eclairBest', 0)}` : ''}</span></div><span class="go">▶</span></a>
+  <a class="card atelier-card" href="#labo-atelier"><span class="tool-icon">🛠️</span><div><strong>Atelier des méthodes</strong>
+    <span class="muted small">Chaque tour au geste près · ${masteryCount()} étoile${masteryCount() > 1 ? 's' : ''} de maîtrise</span></div><span class="go">→</span></a>
   <div class="grid2 duo">
     <a class="card tool-card" href="#revision"><span class="tool-icon">🧠</span><strong>Entraînement</strong><span class="muted small">${due ? `${due} notion${due > 1 ? 's' : ''} à réviser` : 'Révision espacée de vos points faibles'}</span></a>
     <a class="card tool-card" href="#semaine-${cw}"><span class="tool-icon">📅</span><strong>Semaine ${cw}</strong><span class="muted small">${esc(wk.title)}</span>${bar(ws.pct)}</a>
@@ -128,6 +137,169 @@ function viewHome() {
   <div class="grid2">
     ${suggestions.map((t) => `<a class="card tool-card" href="#labo-${t.id}"><span class="tool-icon">${t.icon}</span><strong>${t.name}</strong><span class="muted small">${t.desc}</span></a>`).join('')}
   </div>`;
+}
+
+// ---------- Quêtes du jour ----------
+function questsCard() {
+  const qs = questsToday();
+  const ch = chestStatus();
+  const doneN = qs.filter((q) => q.done).length;
+  return `<section class="card quests"><div class="row between"><h3>🎯 Quêtes du jour</h3><span class="small muted">${doneN}/3</span></div>
+    ${qs.map((q) => `<div class="quest ${q.done ? 'done' : ''}"><span class="q-icon">${q.done ? '✅' : q.icon}</span>
+      <div class="q-body"><div class="q-text">${esc(q.text)}</div><div class="q-bar"><span style="width:${Math.round((q.progress / q.goal) * 100)}%"></span></div></div>
+      <span class="q-xp">${q.done ? '✓' : `+${q.xp}`}</span></div>`).join('')}
+    <button class="chest ${ch.opened ? 'opened' : ch.ready ? 'ready' : ''}" id="chest" ${ch.ready && !ch.opened ? '' : 'disabled'}>
+      <span class="chest-icon">${ch.opened ? '📭' : '🎁'}</span><span>${ch.opened ? 'Coffre ouvert. Nouvelles quêtes demain !' : ch.ready ? 'Ouvrir le coffre !' : 'Remplissez les 3 quêtes pour ouvrir le coffre'}</span></button></section>`;
+}
+function mountHome() {
+  const b = view.querySelector('#chest');
+  if (!b) return;
+  b.onclick = () => {
+    const prev = store.get().xp;
+    const r = openChest();
+    if (!r) return;
+    b.classList.add('burst');
+    sound('done'); confetti(140); haptic();
+    setTimeout(() => { toast(`🎁 ${r.label}`, 3500); afterProgress(prev); route(); }, 900);
+  };
+}
+
+// ---------- Défi éclair : 60 secondes, combo multiplicateur ----------
+const ECLAIR_SEC = 60;
+function eclairPool() {
+  const pool = [];
+  const lessons = allLessons.filter((l) => store.isDone(l.id) || isLessonUnlocked(l.id));
+  const src = lessons.length > 2 ? lessons : allLessons.slice(0, 6);
+  src.forEach((l) => {
+    l.quiz.forEach((q) => pool.push({ q: q.q, options: q.options, answer: q.answer }));
+    (exercises[l.id] || []).forEach((x) => {
+      if (x.t === 'tf') pool.push({ q: x.s, options: ['Vrai', 'Faux'], answer: x.a ? 0 : 1 });
+      if (x.t === 'myth') pool.push({ q: x.s, options: ['Réalité', 'Mythe'], answer: x.a ? 0 : 1 });
+    });
+  });
+  return shuffle(pool);
+}
+function viewEclairIntro() {
+  const best = store.getData('eclairBest', 0);
+  return header('Défi éclair', '#accueil') + `
+  <section class="card hero center eclair-intro">
+    <div class="eclair-big">⚡</div>
+    <h2>60 secondes chrono</h2>
+    <p class="muted">Répondez au plus de questions possible. Enchaînez les bonnes réponses : à 3 d'affilée vos points sont <b>×2</b>, à 6 ils sont <b>×3</b>. Une erreur coûte 3 secondes.</p>
+    ${best ? `<p class="small">🏆 Votre record : <b>${best}</b> points</p>` : ''}
+    <button class="btn primary block big-cta" id="go">C'est parti</button>
+    <p class="muted small">Aucun cœur perdu ici : c'est un pur jeu de vitesse.</p>
+  </section>`;
+}
+function mountEclair() {
+  view.innerHTML = viewEclairIntro();
+  view.querySelector('#go').onclick = playEclair;
+}
+function playEclair() {
+  document.body.classList.add('playing');
+  const pool = eclairPool();
+  let i = 0, score = 0, combo = 0, best = 0, good = 0, total = 0;
+  let end = performance.now() + ECLAIR_SEC * 1000;
+  let raf;
+  view.innerHTML = `<div class="eclair">
+    <div class="e-top"><button class="p-x" id="quit" aria-label="Quitter">✕</button><div class="e-time"><span id="tbar"></span></div><b id="tnum">60</b></div>
+    <div class="e-score"><div><span>Points</span><b id="sc">0</b></div><div class="e-mult" id="mult">×1</div></div>
+    <div id="eq"></div></div>`;
+  const $ = (q) => view.querySelector(q);
+  $('#quit').onclick = () => { cancelAnimationFrame(raf); document.body.classList.remove('playing'); location.hash = '#accueil'; route(); };
+  const mult = () => (combo >= 6 ? 3 : combo >= 3 ? 2 : 1);
+  const loop = () => {
+    const left = Math.max(0, end - performance.now());
+    if (!$('#tbar')) return;
+    $('#tbar').style.width = `${(left / (ECLAIR_SEC * 1000)) * 100}%`;
+    $('#tnum').textContent = Math.ceil(left / 1000);
+    $('#tbar').classList.toggle('low', left < 10000);
+    if (left <= 0) return finish();
+    raf = requestAnimationFrame(loop);
+  };
+  const ask = () => {
+    const q = pool[i++ % pool.length];
+    const opts = shuffle(q.options.map((o, k) => k));
+    $('#eq').innerHTML = `<h2 class="ex-q e-q">${esc(q.q)}</h2><div class="choices">${opts.map((k, n) => `<button class="choice" data-k="${k}"><span class="key">${n + 1}</span>${esc(q.options[k])}</button>`).join('')}</div>`;
+    view.querySelectorAll('#eq .choice').forEach((b) => (b.onclick = () => {
+      const ok = Number(b.dataset.k) === q.answer;
+      total++;
+      if (ok) {
+        combo++; good++; best = Math.max(best, combo);
+        const pts = mult();
+        score += pts;
+        sound('ok'); haptic();
+        b.classList.add('right');
+        const f = document.createElement('span'); f.className = 'e-float'; f.textContent = `+${pts}`; b.appendChild(f);
+      } else {
+        combo = 0; end -= 3000;
+        sound('ko'); haptic('ko');
+        b.classList.add('wrong');
+        view.querySelector(`#eq .choice[data-k="${q.answer}"]`)?.classList.add('right');
+      }
+      $('#sc').textContent = score;
+      const m = $('#mult'); m.textContent = `×${mult()}`; m.className = `e-mult m${mult()}`;
+      view.querySelectorAll('#eq .choice').forEach((x) => (x.disabled = true));
+      setTimeout(ask, ok ? 260 : 900);
+    }));
+  };
+  const onKey = (e) => {
+    if (!view.querySelector('.eclair')) return document.removeEventListener('keydown', onKey);
+    const n = Number(e.key);
+    if (n >= 1 && n <= 4) view.querySelectorAll('#eq .choice')[n - 1]?.click();
+  };
+  document.addEventListener('keydown', onKey);
+  const finish = () => {
+    cancelAnimationFrame(raf);
+    document.body.classList.remove('playing');
+    const prevBest = store.getData('eclairBest', 0);
+    const record = score > prevBest;
+    if (record) store.setData('eclairBest', score);
+    const prev = store.get().xp;
+    const xp = 5 + Math.round(score / 2);
+    store.addXp(xp);
+    store.recordTool('eclair', score);
+    questTick('eclair'); questTick('eclairScore', score);
+    sound('done'); if (record || score >= 10) confetti();
+    view.innerHTML = `<section class="card result center end">
+      <div class="big">${record ? '🏆' : '⚡'}</div><h2>${record ? 'Nouveau record !' : 'Temps écoulé !'}</h2>
+      <div class="e-final">${score}<small>points</small></div>
+      <div class="end-stats"><div class="es xp"><span>XP</span><b data-count="${xp}">+0</b></div><div class="es acc"><span>Bonnes</span><b>${good}/${total}</b></div><div class="es combo"><span>Série max</span><b>🔥 ${best}</b></div></div>
+      <p class="muted small">${record ? `Ancien record : ${prevBest}` : `Record à battre : ${prevBest}`}</p>
+      <button class="btn primary block" id="again">Rejouer</button><a class="btn ghost block" href="#accueil">Accueil</a></section>`;
+    countUp();
+    view.querySelector('#again').onclick = playEclair;
+    afterProgress(prev);
+  };
+  ask();
+  raf = requestAnimationFrame(loop);
+}
+
+// Compteurs qui défilent sur les écrans de fin
+function countUp() {
+  view.querySelectorAll('[data-count]').forEach((el) => {
+    const to = Number(el.dataset.count);
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 900);
+      el.textContent = `+${Math.round(to * (1 - Math.pow(1 - k, 3)))}`;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+// Montée de rang : célébration plein écran
+function rankUpOverlay(r) {
+  const el = document.createElement('div');
+  el.className = 'levelup';
+  el.innerHTML = `<div class="lu-card"><div class="lu-rays"></div><div class="lu-icon">${r.icon}</div><div class="lu-kicker">Nouveau rang</div><h2>${esc(r.name)}</h2>
+    <p class="muted small">${r.next ? `Prochain rang : ${esc(r.next.name)} à ${r.next.xp} XP` : 'Vous avez atteint le sommet.'}</p><button class="btn primary block">Continuer</button></div>`;
+  document.body.appendChild(el);
+  confetti(160); sound('done');
+  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 400); };
+  el.querySelector('button').onclick = close;
+  el.onclick = (e) => { if (e.target === el) close(); };
 }
 
 // ---------- Programme 52 semaines ----------
@@ -251,6 +423,12 @@ function mountWeek(n) {
 }
 
 const ZIG = [0, 56, 84, 56, 0, -56, -84, -56];
+// Couronnes de maîtrise : 1 = terminée, 2 = 90 % ou plus, 3 = sans faute
+function crowns(id) {
+  const c = store.get().completed[id];
+  if (!c) return 0;
+  return c.score >= 100 ? 3 : c.score >= 90 ? 2 : 1;
+}
 function viewParcours() {
   const next = nextLesson();
   let k = 0;
@@ -267,7 +445,7 @@ function viewParcours() {
         const x = ZIG[k++ % ZIG.length];
         return `<div class="node-wrap" style="transform:translateX(${x}px)">
           ${cur ? '<div class="node-tip">COMMENCER</div>' : ''}
-          <a class="node ${done ? 'done' : ''} ${cur ? 'current' : ''} ${unlocked ? '' : 'locked'}" href="${unlocked ? `#lecon-${l.id}` : '#parcours'}" aria-label="${esc(l.title)}">${done ? '✓' : unlocked ? (cur ? '★' : m.icon) : '🔒'}</a>
+          <a class="node ${done ? 'done' : ''} ${done && crowns(l.id) === 3 ? 'gold' : ''} ${cur ? 'current' : ''} ${unlocked ? '' : 'locked'}" href="${unlocked ? `#lecon-${l.id}` : '#parcours'}" aria-label="${esc(l.title)}">${done ? '✓' : unlocked ? (cur ? '★' : m.icon) : '🔒'}${done ? `<span class="crowns">${'👑'.repeat(crowns(l.id))}</span>` : ''}${methodByLesson[l.id] ? `<span class="node-tool" title="Méthode à l'Atelier">🛠️</span>` : ''}</a>
           <div class="node-label">${esc(l.title)}</div></div>`;
       }).join('')}</div></section>`;
   }).join('') + `<div class="path-end">🏆<div class="muted small">Le titre de Maître mentaliste vous attend au bout du chemin.</div></div>`;
@@ -310,6 +488,7 @@ function viewLesson(id) {
       <a class="btn primary block big-cta" href="#jouer-${id}">${d ? '🔁 Refaire la leçon' : '▶ Commencer la leçon'}</a>
       ${d ? `<div class="muted small center">Déjà terminée · précision ${d.score} %</div>` : ''}
     </section>
+    ${methodByLesson[id] ? `<a class="card atelier-link" href="#labo-atelier" data-method="${methodByLesson[id].id}"><span class="tool-icon">🛠️</span><div><strong>Maîtriser la méthode, geste par geste</strong><div class="muted small">${methodByLesson[id].steps.length} étapes · points critiques · répétition chronométrée</div></div>${methodStars(methodByLesson[id].id)}</a>` : ''}
     <section class="card exercise"><h3>🏋️ Mission pratique</h3><p>${esc(l.exercise)}</p>
       <button class="btn ghost" data-journal="${l.id}">📓 Noter ma pratique dans le journal</button></section>
     <details class="card fiche"><summary>📖 Lire la fiche complète</summary><article class="lesson">${l.content}</article>
@@ -320,6 +499,8 @@ function viewLesson(id) {
 function mountLesson(id) {
   const btn = view.querySelector('[data-journal]');
   if (btn) btn.onclick = () => { try { sessionStorage.setItem('journalPrefill', lessonById[id].title); } catch { /* indisponible */ } location.hash = '#labo-journal'; };
+  const at = view.querySelector('[data-method]');
+  if (at) at.onclick = () => { try { sessionStorage.setItem('atelierOpen', at.dataset.method); } catch { /* indisponible */ } };
 }
 
 function endScreen({ title, xp, accuracy, maxCombo, extra = '', actions }) {
@@ -329,7 +510,7 @@ function endScreen({ title, xp, accuracy, maxCombo, extra = '', actions }) {
     <h2>${esc(title)}</h2>
     <p class="mascot-say">${MASCOT} ${perfect ? say('perfect') : say('good')}</p>
     <div class="end-stats">
-      <div class="es xp"><span>XP gagnés</span><b>+${xp}</b></div>
+      <div class="es xp"><span>XP gagnés</span><b data-count="${xp}">+0</b></div>
       <div class="es acc"><span>Précision</span><b>${accuracy} %</b></div>
       <div class="es combo"><span>Meilleure série</span><b>🔥 ${maxCombo}</b></div>
     </div>
@@ -357,13 +538,19 @@ function mountPlay(id) {
       const first = store.completeLesson(id, accuracy);
       const xp = first ? XP_LESSON + (accuracy === 100 ? XP_PERFECT : 0) : 10;
       store.addXp(xp);
+      questTick('lesson');
+      if (accuracy === 100) questTick('perfect');
       sound('done'); confetti();
       const nxt = allLessons[allLessons.findIndex((x) => x.id === id) + 1];
+      const meth = methodByLesson[id];
       view.innerHTML = endScreen({
         title: first ? 'Leçon terminée !' : 'Leçon révisée !', xp, accuracy, maxCombo,
-        extra: `<div class="card mission"><strong>🏋️ Mission pratique</strong><p class="small">${esc(l.exercise)}</p></div>`,
+        extra: `${meth ? `<a class="card atelier-link" href="#labo-atelier" id="toAtelier"><span class="tool-icon">🛠️</span><div><strong>Passez à la pratique</strong><div class="muted small">Maîtrisez « ${esc(meth.name)} » geste par geste à l'Atelier</div></div>${methodStars(meth.id)}</a>` : ''}<div class="card mission"><strong>🏋️ Mission pratique</strong><p class="small">${esc(l.exercise)}</p></div>`,
         actions: `${nxt ? `<a class="btn primary block" href="#jouer-${nxt.id}">Leçon suivante →</a>` : ''}<a class="btn ghost block" href="#parcours">Retour au chemin</a>`,
       });
+      countUp();
+      const ta = view.querySelector('#toAtelier');
+      if (ta) ta.onclick = () => { try { sessionStorage.setItem('atelierOpen', meth.id); } catch { /* indisponible */ } };
       afterProgress(prev);
     },
   });
@@ -371,7 +558,7 @@ function mountPlay(id) {
 
 function checkRankUp(prevXp) {
   const before = rankFor(prevXp).name, after = rankFor(store.get().xp);
-  if (before !== after.name) toast(`${after.icon} Nouveau rang : ${after.name} !`, 4000);
+  if (before !== after.name) setTimeout(() => rankUpOverlay(after), 700);
 }
 
 // Entraînement intelligent : répétition espacée sur les points faibles
@@ -420,11 +607,13 @@ function startPractice() {
       const xp = 5 + Math.round(accuracy / 10);
       store.addXp(xp);
       store.recordTool('revision', accuracy);
+      questTick('review');
       gainHeart(1);
       sound('done'); if (accuracy >= 80) confetti();
       view.innerHTML = endScreen({ title: 'Entraînement terminé !', xp, accuracy, maxCombo, extra: '<p class="small">❤️ +1 cœur récupéré</p>',
         actions: '<button class="btn primary block" id="again">Encore 10 exercices</button><a class="btn ghost block" href="#accueil">Accueil</a>' });
       view.querySelector('#again').onclick = startPractice;
+      countUp();
       afterProgress(prev);
     },
   });
@@ -451,6 +640,7 @@ function mountTool(id, params) {
     finish(score, xp = 10) {
       const prev = store.get().xp;
       const s = store.recordTool(id, score);
+      if (id !== 'atelier') questTick('tool');
       if (xp > 0) { store.addXp(xp); toast(`+${xp} XP`); afterProgress(prev); }
       return s;
     },
@@ -461,6 +651,8 @@ function mountTool(id, params) {
 // ---------- Plus ----------
 function viewPlus() {
   const items = [
+    ['#labo-atelier', '🛠️', 'Atelier des méthodes', 'Chaque tour décomposé et répété geste par geste'],
+    ['#eclair', '⚡', 'Défi éclair', '60 secondes pour battre votre record'],
     ['#revision', '🧠', 'Entraînement intelligent', 'Répétition espacée de vos points faibles'],
     ['#succes', '🏅', 'Succès', 'Vos badges et récompenses'],
     ['#sources', '🔬', 'Sources et méthode', 'Les études et ouvrages de référence utilisés'],
@@ -588,11 +780,12 @@ function route() {
   let [a, ...rest] = raw.split(/[-/]/).filter(Boolean);
   let b = rest.join('-') || undefined;
   if (a === 'accueil') a = undefined;
-  document.querySelectorAll('.tabbar a').forEach((t) => t.classList.toggle('active', t.dataset.tab === (a || 'home') || (t.dataset.tab === 'parcours' && ['module', 'lecon', 'quiz', 'jouer'].includes(a)) || (t.dataset.tab === 'programme' && a === 'semaine') || (t.dataset.tab === 'plus' && ['glossaire', 'bibliotheque', 'ethique', 'reglages', 'rangs', 'revision', 'succes', 'sources'].includes(a))));
+  document.querySelectorAll('.tabbar a').forEach((t) => t.classList.toggle('active', t.dataset.tab === (a || 'home') || (t.dataset.tab === 'home' && a === 'eclair') || (t.dataset.tab === 'parcours' && ['module', 'lecon', 'quiz', 'jouer'].includes(a)) || (t.dataset.tab === 'programme' && a === 'semaine') || (t.dataset.tab === 'plus' && ['glossaire', 'bibliotheque', 'ethique', 'reglages', 'rangs', 'revision', 'succes', 'sources'].includes(a))));
   window.scrollTo(0, 0);
   document.body.classList.remove('playing');
   switch (a) {
-    case undefined: view.innerHTML = viewHome(); break;
+    case undefined: view.innerHTML = viewHome(); mountHome(); break;
+    case 'eclair': mountEclair(); break;
     case 'parcours': view.innerHTML = viewParcours(); break;
     case 'programme': view.innerHTML = viewProgramme(); mountProgramme(); break;
     case 'semaine': view.innerHTML = viewWeek(Number(b)); mountWeek(Number(b)); break;

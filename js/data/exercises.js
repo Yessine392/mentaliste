@@ -1,6 +1,26 @@
 // Exercices courts et variés pour chaque leçon (en plus des QCM de la leçon)
 // tf = vrai/faux · pairs = associer · order = remettre dans l'ordre · fill = compléter la phrase
 export const exercises = {
+  m21l1: [
+    { t: 'myth', s: 'Si le spectateur regarde vos mains au bon moment, il verra forcément le geste secret.', a: false, e: 'Regarder n’est pas voir : beaucoup ratent le geste en fixant le bon endroit.', src: 'Kuhn et Tatler, 2005' },
+    { t: 'tf', s: 'Juste après une révélation forte, l’attention du public retombe.', a: true, e: 'C’est le moment détendu où les professionnels placent leurs gestes secrets.' },
+    { t: 'pairs', p: [['Gorille invisible', 'Cécité d’inattention'], ['Passant remplacé', 'Cécité au changement'], ['Regard au bon endroit', 'Regarder n’est pas voir'], ['Geste ample', 'Couvre le petit geste']] },
+  ],
+  m21l2: [
+    { t: 'order', q: 'Remettez la balle qui disparaît dans l’ordre', items: ['1er lancer réel', '2e lancer réel', '3e lancer feint, la balle reste en main', 'Suivre des yeux la trajectoire imaginaire'] },
+    { t: 'fill', s: 'Le public regarde là où le magicien ___.', o: ['regarde', 'parle', 'marche'], a: 0 },
+    { t: 'myth', s: 'Nos yeux enregistrent fidèlement tout ce qui se passe devant nous.', a: false, e: 'La perception est en grande partie une prédiction qui comble les trous.', src: 'Clark, 2013' },
+  ],
+  m21l3: [
+    { t: 'myth', s: 'La mémoire fonctionne comme un enregistrement vidéo.', a: false, e: 'Elle se reconstruit à chaque rappel, et les mots peuvent la modifier.', src: 'Loftus et Palmer, 1974' },
+    { t: 'tf', s: 'Dans le résumé final, il faut décrire précisément chaque étape de la procédure.', a: false, e: 'On résume en mettant en avant la liberté, sans rappeler les moments de contrôle.' },
+    { t: 'fill', s: 'Séparer la méthode et la révélation s’appelle le détournement ___.', o: ['temporel', 'verbal', 'visuel'], a: 0 },
+  ],
+  m21l4: [
+    { t: 'myth', s: 'Quand on a fait un choix, on sait toujours pourquoi on l’a fait.', a: false, e: 'La cécité au choix montre qu’on justifie souvent un choix qu’on n’a pas fait.', src: 'Johansson et al., 2005' },
+    { t: 'tf', s: 'Un forçage psychologique bien fait marche à 100 %.', a: false, e: 'C’est une probabilité : prévoyez toujours des sorties.' },
+    { t: 'pairs', p: [['Johansson, 2005', 'Cécité au choix'], ['Olson, 2015', 'Forçage de cartes en labo'], ['Kubovy, 1976', 'Le 7 « au hasard »'], ['Loftus, 1974', 'Souvenirs modifiés']] },
+  ],
   m0l1: [
     { t: 'order', q: 'Remettez le texte du 37 dans l’ordre', items: ['J’écris et je pose le papier', 'Un nombre entre 1 et 50', 'Deux chiffres impairs, pas 15', 'Deux chiffres différents, pas 11', 'Dites-le à voix haute'] },
     { t: 'fill', s: 'Votre sortie, notée dans le téléphone, est le nombre ___.', o: ['35', '13', '50'], a: 0 },

@@ -98,8 +98,8 @@ export const say = (k) => LINES[k][Math.floor(Math.random() * LINES[k].length)];
 export const BADGES = [
   { id: 'first', icon: '🎩', name: 'Premier pas', desc: 'Terminer une première leçon', test: (s) => Object.keys(s.completed).length >= 1 },
   { id: 'ten', icon: '📚', name: 'Apprenti studieux', desc: 'Terminer 10 leçons', test: (s) => Object.keys(s.completed).length >= 10 },
-  { id: 'half', icon: '🧭', name: 'À mi-chemin', desc: 'Terminer 23 leçons', test: (s) => Object.keys(s.completed).length >= 23 },
-  { id: 'all', icon: '👑', name: 'Maître du parcours', desc: 'Terminer les 45 leçons', test: (s) => Object.keys(s.completed).length >= 45 },
+  { id: 'half', icon: '🧭', name: 'À mi-chemin', desc: 'Terminer 27 leçons', test: (s) => Object.keys(s.completed).length >= 27 },
+  { id: 'all', icon: '👑', name: 'Maître du parcours', desc: 'Terminer les 54 leçons', test: (s) => Object.keys(s.completed).length >= 54 },
   { id: 'perfect', icon: '💎', name: 'Sans faute', desc: 'Finir une leçon sans erreur', test: (s) => Object.values(s.completed).some((c) => c.score === 100) },
   { id: 'streak3', icon: '🔥', name: 'Ça chauffe', desc: 'Série de 3 jours', test: (s) => s.streak.count >= 3 },
   { id: 'streak7', icon: '🌋', name: 'Semaine de feu', desc: 'Série de 7 jours', test: (s) => s.streak.count >= 7 },
@@ -110,6 +110,11 @@ export const BADGES = [
   { id: 'memory', icon: '🏛️', name: 'Palais de cristal', desc: '100 % au Palais de mémoire', test: (s) => (s.toolStats.palace?.best || 0) >= 100 },
   { id: 'eye', icon: '👁️', name: 'Œil de lynx', desc: '80 % ou plus en micro-expressions', test: (s) => (s.toolStats.micro?.best || 0) >= 80 },
   { id: 'journal', icon: '📓', name: 'Carnet de bord', desc: 'Écrire 5 entrées dans le journal', test: (s) => s.journal.length >= 5 },
+  { id: 'neuro', icon: '🧬', name: 'Neuro-mentaliste', desc: 'Terminer le module Neurosciences de l’illusion', test: (s) => ['m21l1', 'm21l2', 'm21l3', 'm21l4'].every((id) => s.completed[id]) },
+  { id: 'atelier1', icon: '🛠️', name: 'Premier geste', desc: 'Gagner une étoile à l’Atelier des méthodes', test: (s) => Object.values(s.data.mastery || {}).some((m) => m.stars.some(Boolean)) },
+  { id: 'atelier3', icon: '🏅', name: 'Méthode maîtrisée', desc: 'Obtenir 3 étoiles sur une méthode', test: (s) => Object.values(s.data.mastery || {}).some((m) => m.stars.every(Boolean)) },
+  { id: 'eclair20', icon: '⚡', name: 'Éclair de génie', desc: 'Marquer 20 points au Défi éclair', test: (s) => (s.data.eclairBest || 0) >= 20 },
+  { id: 'chest', icon: '🎁', name: 'Chasseur de quêtes', desc: 'Ouvrir un coffre de quêtes', test: (s) => (s.data.chests || 0) >= 1 },
   { id: 'week', icon: '📅', name: 'Semaine validée', desc: 'Valider une semaine du programme', test: (s) => Object.values(s.data.program?.weeks || {}).some((w) => w.validated) },
 ];
 export function checkBadges() {
