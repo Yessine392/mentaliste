@@ -1,5 +1,5 @@
 // Service worker : fonctionnement hors ligne (stratégie « réseau d'abord, cache en secours »)
-const CACHE = 'mentaliste-v6';
+const CACHE = 'mentaliste-v7';
 const ASSETS = [
   './', './index.html', './css/style.css', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',

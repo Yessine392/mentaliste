@@ -633,3 +633,26 @@ ul.tight li { margin: 6px 0; font-size: .92rem; }
 .eq-obj.touched { border-color: var(--cyan); box-shadow: 0 0 24px -6px var(--cyan); transform: translateY(-4px); }
 .eq-obj.given { border-color: var(--gold); box-shadow: 0 0 24px -4px var(--gold); transform: translateY(-8px) scale(1.08); }
 
+
+/* ---------- Couronnes de maîtrise sur le parcours ---------- */
+.node { position: relative; }
+.node.gold { background: linear-gradient(160deg, #fffbeb, #fde68a 30%, #f59e0b 70%, #b45309); box-shadow: 0 7px 0 #92400e, 0 0 36px -2px #fbbf24; }
+.node.gold::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(253, 230, 138, .55); animation: crownGlow 2.4s var(--ease) infinite; pointer-events: none; }
+@keyframes crownGlow { 50% { transform: scale(1.12); opacity: 0; } }
+.node-wrap:has(.crowns) .node-label { margin-top: 18px; }
+.crowns { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); font-size: .68rem; letter-spacing: -2px; background: rgba(10, 8, 20, .88); padding: 1px 7px; border-radius: 99px; border: 1px solid rgba(251, 191, 36, .5); white-space: nowrap; line-height: 1.5; }
+.node-tool { position: absolute; top: -6px; right: -8px; font-size: .8rem; background: #1c1830; border: 1px solid var(--stroke-2); border-radius: 50%; width: 24px; height: 24px; display: grid; place-items: center; }
+
+/* ---------- Célébration de rang ---------- */
+.levelup { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px; background: rgba(5, 4, 10, .78); backdrop-filter: blur(10px); animation: luFade .3s ease; }
+.levelup.out { opacity: 0; transition: opacity .4s; }
+.lu-card { position: relative; width: min(380px, 100%); text-align: center; padding: 34px 22px 22px; border-radius: 28px; background: linear-gradient(160deg, #2e1065, #4c1d95 50%, #831843); border: 1px solid rgba(251, 191, 36, .5); box-shadow: 0 30px 80px -20px #db2777; overflow: hidden; animation: luIn .6s var(--ease) both; }
+.lu-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, transparent 0 10deg, rgba(251, 191, 36, .16) 10deg 20deg); animation: luSpin 14s linear infinite; z-index: 0; }
+.lu-card > :not(.lu-rays) { position: relative; z-index: 1; }
+.lu-icon { font-size: 4.4rem; filter: drop-shadow(0 0 24px rgba(251, 191, 36, .8)); animation: pop .8s var(--ease) .2s both; }
+.lu-kicker { font: 700 .75rem var(--font); letter-spacing: .2em; text-transform: uppercase; color: #fde68a; margin-top: 8px; }
+.lu-card h2 { font-size: 1.8rem; margin: 6px 0; }
+@keyframes luIn { from { transform: scale(.7) translateY(30px); opacity: 0; } }
+@keyframes luSpin { to { transform: rotate(360deg); } }
+@keyframes luFade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lu-rays, .node.gold::after { animation: none; } }

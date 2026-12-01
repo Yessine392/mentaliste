@@ -329,6 +329,13 @@ function mountWeek(n) {
 }
 
 const ZIG = [0, 56, 84, 56, 0, -56, -84, -56];
+// Couronnes de maîtrise : 1 = leçon terminée, 2 = au moins 90 %, 3 = sans faute
+function crowns(id) {
+  const c = store.get().completed[id];
+  if (!c) return 0;
+  return c.score >= 100 ? 3 : c.score >= 90 ? 2 : 1;
+}
+const routineLessons = new Set(routines.map((r) => r.lesson));
 function viewParcours() {
   const next = nextLesson();
   let k = 0;
@@ -345,7 +352,7 @@ function viewParcours() {
         const x = ZIG[k++ % ZIG.length];
         return `<div class="node-wrap" style="transform:translateX(${x}px)">
           ${cur ? '<div class="node-tip">COMMENCER</div>' : ''}
-          <a class="node ${done ? 'done' : ''} ${cur ? 'current' : ''} ${unlocked ? '' : 'locked'}" href="${unlocked ? `#lecon-${l.id}` : '#parcours'}" aria-label="${esc(l.title)}">${done ? '✓' : unlocked ? (cur ? '★' : m.icon) : '🔒'}</a>
+          <a class="node ${done ? 'done' : ''} ${done && crowns(l.id) === 3 ? 'gold' : ''} ${cur ? 'current' : ''} ${unlocked ? '' : 'locked'}" href="${unlocked ? `#lecon-${l.id}` : '#parcours'}" aria-label="${esc(l.title)}">${done ? '✓' : unlocked ? (cur ? '★' : m.icon) : '🔒'}${done ? `<span class="crowns" title="${crowns(l.id)} couronne(s) sur 3">${'👑'.repeat(crowns(l.id))}</span>` : ''}${routineLessons.has(l.id) ? '<span class="node-tool" title="Routine à l\'Atelier">🖐️</span>' : ''}</a>
           <div class="node-label">${esc(l.title)}</div></div>`;
       }).join('')}</div></section>`;
   }).join('') + `<div class="path-end">🏆<div class="muted small">Le titre de Maître mentaliste vous attend au bout du chemin.</div></div>
@@ -454,7 +461,19 @@ function mountPlay(id) {
 
 function checkRankUp(prevXp) {
   const before = rankFor(prevXp).name, after = rankFor(store.get().xp);
-  if (before !== after.name) toast(`${after.icon} Nouveau rang : ${after.name} !`, 4000);
+  if (before !== after.name) setTimeout(() => rankUpOverlay(after), 700);
+}
+// Célébration plein écran quand on change de rang
+function rankUpOverlay(r) {
+  const el = document.createElement('div');
+  el.className = 'levelup';
+  el.innerHTML = `<div class="lu-card"><div class="lu-rays"></div><div class="lu-icon">${r.icon}</div><div class="lu-kicker">Nouveau rang</div><h2>${esc(r.name)}</h2>
+    <p class="muted small">${r.next ? `Prochain rang : ${esc(r.next.name)} à ${r.next.xp} XP` : 'Vous avez atteint le sommet.'}</p><button class="btn primary block">Continuer</button></div>`;
+  document.body.appendChild(el);
+  confetti(160); sound('done'); haptic();
+  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 400); };
+  el.querySelector('button').onclick = close;
+  el.onclick = (e) => { if (e.target === el) close(); };
 }
 
 // Entraînement intelligent : répétition espacée sur les points faibles
