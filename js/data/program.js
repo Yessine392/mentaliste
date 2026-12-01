@@ -2,11 +2,11 @@
 // d = pratique quotidienne : [outil (id du Labo ou null), minutes, consigne]
 
 export const phases = [
-  { n: 1, name: 'Fondations', weeks: [1, 8], color: '#9fd5c0', goal: "Comprendre le métier, maîtriser vos premiers principes et oser présenter 3 effets." },
-  { n: 2, name: 'L’esprit humain', weeks: [9, 20], color: '#c9a7e3', goal: "Psychologie, observation et mémoire : les compétences qui rendent crédible." },
-  { n: 3, name: 'Techniques classiques', weeks: [21, 32], color: '#8fb8e8', goal: "Lecture à froid, billets, lecture musculaire, prédictions, impromptu." },
-  { n: 4, name: 'Prouesses', weeks: [33, 44], color: '#e6c57e', goal: "Calcul mental, cartes, transmission de pensée, psychokinèse, suggestion." },
-  { n: 5, name: 'Maîtrise', weeks: [45, 52], color: '#f0a98e', goal: "Construire, roder et jouer votre propre spectacle de 30 minutes." },
+  { n: 1, name: 'Fondations', weeks: [1, 8], color: '#34d399', goal: "Comprendre le métier, maîtriser vos premiers principes et oser présenter 3 effets." },
+  { n: 2, name: 'L’esprit humain', weeks: [9, 20], color: '#22d3ee', goal: "Psychologie, observation et mémoire : les compétences qui rendent crédible." },
+  { n: 3, name: 'Techniques classiques', weeks: [21, 32], color: '#a78bfa', goal: "Lecture à froid, billets, lecture musculaire, prédictions, impromptu." },
+  { n: 4, name: 'Prouesses', weeks: [33, 44], color: '#fbbf24', goal: "Calcul mental, cartes, transmission de pensée, psychokinèse, suggestion." },
+  { n: 5, name: 'Maîtrise', weeks: [45, 52], color: '#f472b6', goal: "Construire, roder et jouer votre propre spectacle de 30 minutes." },
 ];
 
 const W = (n, title, lessons, focus, d, challenge, milestone = false) => ({ n, title, lessons, focus, d, challenge, milestone });

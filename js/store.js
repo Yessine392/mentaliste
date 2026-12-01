@@ -89,15 +89,14 @@ export const store = {
   reset() { state = defaults(); save(); },
 };
 
-// Grades d'initiation du voyage
 export const ranks = [
-  { xp: 0, name: 'Voyageur égaré', icon: '✧' },
-  { xp: 150, name: 'Apprenti des Signes', icon: '☾' },
-  { xp: 400, name: 'Lecteur de Masques', icon: '✶' },
-  { xp: 800, name: 'Arpenteur du Labyrinthe', icon: '✺' },
-  { xp: 1300, name: 'Gardien du Palais', icon: '❂' },
-  { xp: 2000, name: 'Mentaliste', icon: '✹' },
-  { xp: 3000, name: 'Maître des Étoiles', icon: '☉' },
+  { xp: 0, name: 'Curieux', icon: '🌱' },
+  { xp: 150, name: 'Novice', icon: '🕯️' },
+  { xp: 400, name: 'Apprenti', icon: '📜' },
+  { xp: 800, name: 'Praticien', icon: '🃏' },
+  { xp: 1300, name: 'Illusionniste de l’esprit', icon: '🌀' },
+  { xp: 2000, name: 'Mentaliste', icon: '🔮' },
+  { xp: 3000, name: 'Maître mentaliste', icon: '👑' },
 ];
 
 export function rankFor(xp) {
